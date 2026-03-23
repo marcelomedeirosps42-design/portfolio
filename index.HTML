@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfólio - Lógica de Programação</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    margin: 0;
+}
+
+header {
+    background: #020617;
+    padding: 20px;
+    text-align: center;
+}
+
+nav {
+    background: #1e293b;
+    padding: 10px;
+    text-align: center;
+}
+
+nav a {
+    color: #38bdf8;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+nav a:focus, button:focus {
+    outline: 2px solid #facc15;
+}
+
+main {
+    padding: 20px;
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+pre {
+    background: #020617;
+    padding: 10px;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+button {
+    background: #38bdf8;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 5px;
+    margin-top: 10px;
+    margin-right: 5px;
+}
+
+.remover {
+    background: #ef4444;
+    color: white;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: none;
+}
+
+footer {
+    background: #020617;
+    text-align: center;
+    padding: 15px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1 tabindex="0">Portfólio de Lógica de Programação</h1>
+    <p tabindex="0">Meus algoritmos em Portugol</p>
+</header>
+
+<nav aria-label="Menu principal">
+    <a href="#sobre">Sobre</a>
+    <a href="#algoritmos">Algoritmos</a>
+    <a href="#adicionar">Adicionar</a>
+</nav>
+
+<main>
+
+<section id="sobre">
+    <h2>Sobre mim</h2>
+    <p>Portfólio com meus algoritmos em Portugol mostrando minha evolução.</p>
+</section>
+
+<section id="algoritmos">
+    <h2>Meus Algoritmos</h2>
+    <div id="lista-algoritmos"></div>
+</section>
+
+<section id="adicionar">
+    <h2>Adicionar novo algoritmo</h2>
+
+    <label for="titulo">Título:</label>
+    <input id="titulo" type="text">
+
+    <label for="descricao">Descrição:</label>
+    <input id="descricao" type="text">
+
+    <label for="codigo">Código:</label>
+    <textarea id="codigo" rows="10"></textarea>
+
+    <button onclick="adicionarAlgoritmo()">Adicionar</button>
+</section>
+
+<!-- Região para leitor de tela -->
+<div aria-live="polite" id="mensagem" style="position:absolute; left:-9999px;"></div>
+
+</main>
+
+<footer>
+    <p>Portfólio de Lógica de Programação</p>
+</footer>
+
+<script>
+let algoritmos = JSON.parse(localStorage.getItem("algoritmos")) || [];
+
+function salvar() {
+    localStorage.setItem("algoritmos", JSON.stringify(algoritmos));
+}
+
+function anunciar(msg) {
+    document.getElementById("mensagem").textContent = msg;
+}
+
+function renderizar() {
+    const container = document.getElementById("lista-algoritmos");
+    container.innerHTML = "";
+
+    algoritmos.forEach((alg, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <h3 tabindex="0">${alg.titulo}</h3>
+            <p>${alg.descricao}</p>
+            <pre aria-label="Código Portugol">${alg.codigo}</pre>
+            <button onclick="removerAlgoritmo(${index})" class="remover">
+                Remover
+            </button>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+function adicionarAlgoritmo() {
+    const titulo = document.getElementById("titulo").value;
+    const descricao = document.getElementById("descricao").value;
+    const codigo = document.getElementById("codigo").value;
+
+    if (!titulo || !codigo) {
+        alert("Preencha título e código.");
+        return;
+    }
+
+    algoritmos.push({ titulo, descricao, codigo });
+    salvar();
+    renderizar();
+
+    anunciar("Algoritmo adicionado com sucesso");
+
+    document.getElementById("titulo").value = "";
+    document.getElementById("descricao").value = "";
+    document.getElementById("codigo").value = "";
+}
+
+function removerAlgoritmo(index) {
+    algoritmos.splice(index, 1);
+    salvar();
+    renderizar();
+    anunciar("Algoritmo removido");
+}
+
+// carregar ao abrir
+renderizar();
+</script>
+
+</body> 
+</html> 
